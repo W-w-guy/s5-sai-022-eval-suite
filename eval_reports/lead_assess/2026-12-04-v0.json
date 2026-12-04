@@ -77,7 +77,7 @@
    "维度 预算匹配度 score 越界"
   ]
  ],
- "avg_latency_ms": 0.01,
+ "avg_latency_ms": 0.02,
  "token_usage": 0,
  "token_note": "基线为规则实现，未调用模型，token 用量记 0（换模型后此字段才有意义）",
  "thresholds": {

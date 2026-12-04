@@ -412,6 +412,35 @@ def main():
             + len([n for n in names if n.startswith("eval_reports/")]),
             len(names))
 
+    # ---------- 幂等性：重跑生成链后被校验和覆盖的文件必须逐字节不变 ----------
+    # 这是「买家跑一遍 gen 就 sha256sum -c FAILED」的总闸门。
+    # 不覆盖 eval_reports/（含 avg_latency_ms，本来就不进校验和）与 zip 自身。
+    import hashlib
+
+    def snapshot():
+        out = {}
+        for root, dirs, files in os.walk(HERE):
+            dirs[:] = [d for d in dirs if d not in ("__pycache__", ".git", ".pytest_cache")]
+            for f in files:
+                rel = os.path.relpath(os.path.join(root, f), HERE).replace(os.sep, "/")
+                if rel.startswith(("eval_reports/", "verify_logs/")) or f.endswith(".zip"):
+                    continue
+                out[rel] = hashlib.sha256(open(os.path.join(root, f), "rb").read()).hexdigest()
+        return out
+
+    before = snapshot()
+    env_ = dict(os.environ, PYTHONIOENCODING="utf-8")
+    for c in (["tools/gen_cases.py"],
+              ["-m", "app.modules.sai.eval", "run", "--task", "all", "--prompt-version", "v0"],
+              ["-m", "app.modules.sai.eval", "run", "--task", "all", "--prompt-version", "v1"],
+              ["tools/build_ab_doc.py"]):
+        subprocess.run([sys.executable] + c, capture_output=True, cwd=HERE, env=env_,
+                       creationflags=_NO_WINDOW, timeout=600)
+    after = snapshot()
+    changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+    chk("幂等：重跑 gen → run v0/v1 → build_ab 后被校验和覆盖的文件逐字节不变",
+        not changed, changed[:5])
+
     bad = [f for f in F if not f[1]]
     print("\nTOTAL %d, PASS %d, FAIL %d" % (len(F), len(F) - len(bad), len(bad)))
     return 1 if bad else 0

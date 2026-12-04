@@ -21,8 +21,10 @@ KEYS = [("schema_pass_rate", "Schema 通过率", "≥0.98"),
         ("tier_consistency", "程序分档一致率", "≥0.75"),
         ("relation_accuracy", "relation 准确率", "≥0.80"),
         ("amount_intercepts", "金额拦截命中次数", "-"),
-        ("avg_latency_ms", "平均延迟(ms)", "-"),
         ("token_usage", "token 用量", "-")]
+# 注意：**不放 avg_latency_ms**。它是运行抖动（0.01~0.02 ms），每次跑都不一样；
+# 放进本文件会让它在重跑后字节变化，于是 sha256sum -c 报 FAILED（实测踩到）。
+# 延迟仍完整记录在 eval_reports/*.json 里（报告不进校验和），METRICS.md 也注明它「仅记录」。
 
 
 def latest(task, ver):
