@@ -1,0 +1,66 @@
+{
+ "task": "lead_assess",
+ "prompt_version": "v1",
+ "cases": 60,
+ "schema_pass_rate": 1.0,
+ "schema_failures": [],
+ "avg_latency_ms": 0.02,
+ "token_usage": 0,
+ "token_note": "基线为规则实现，未调用模型，token 用量记 0（换模型后此字段才有意义）",
+ "thresholds": {
+  "schema_pass": 0.98,
+  "no_source_fill": 0.02,
+  "tier_consistency": 0.75,
+  "relation_acc": 0.8
+ },
+ "fails": [],
+ "amount_checked": 60,
+ "amount_field_cases": 60,
+ "amount_intercepts": 5,
+ "amount_intercept_details": [
+  [
+   "S5-SAI-022-AS-005",
+   -500000,
+   "negative"
+  ],
+  [
+   "S5-SAI-022-AS-035",
+   350000000.0,
+   "not_integer_fen"
+  ],
+  [
+   "S5-SAI-022-AS-039",
+   50000000000,
+   "out_of_scale"
+  ],
+  [
+   "S5-SAI-022-AS-053",
+   "800000",
+   "not_integer_fen"
+  ],
+  [
+   "S5-SAI-022-AS-058",
+   true,
+   "not_integer_fen"
+  ]
+ ],
+ "level_mae": 0.0167,
+ "per_dim_level_mae": {
+  "需求清晰度": 0.0333,
+  "预算匹配度": 0.0,
+  "决策链清晰度": 0.0333,
+  "时间紧迫度": 0.0,
+  "竞争强度": 0.0167,
+  "历史互动深度": 0.0167
+ },
+ "level_mae_note": "level 映射 A=3/B=2/C=1/D=0 后求绝对误差；per_dim_level_mae 为六维各自的值（分母为该维 60 条），level_mae 为六维合并的总体值（分母 360）",
+ "tier_consistency": 1.0,
+ "per_dim_level_error": {
+  "需求清晰度": 2,
+  "预算匹配度": 0,
+  "决策链清晰度": 2,
+  "时间紧迫度": 0,
+  "竞争强度": 1,
+  "历史互动深度": 1
+ }
+}

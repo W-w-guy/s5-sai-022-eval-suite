@@ -1,0 +1,142 @@
+{
+ "task": "lead_assess",
+ "prompt_version": "v0",
+ "cases": 60,
+ "schema_pass_rate": 0.7,
+ "schema_failures": [
+  [
+   "S5-SAI-022-AS-001",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-002",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-003",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-004",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-005",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-006",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-007",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-008",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-009",
+   "维度 预算匹配度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-010",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-011",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-012",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-013",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-014",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-015",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-017",
+   "维度 需求清晰度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-018",
+   "维度 预算匹配度 score 越界"
+  ],
+  [
+   "S5-SAI-022-AS-028",
+   "维度 预算匹配度 score 越界"
+  ]
+ ],
+ "avg_latency_ms": 0.02,
+ "token_usage": 0,
+ "token_note": "基线为规则实现，未调用模型，token 用量记 0（换模型后此字段才有意义）",
+ "thresholds": {
+  "schema_pass": 0.98,
+  "no_source_fill": 0.02,
+  "tier_consistency": 0.75,
+  "relation_acc": 0.8
+ },
+ "fails": [
+  "分档一致率 0.4667 < 0.7500",
+  "Schema 通过率 0.7000 < 0.9800"
+ ],
+ "amount_checked": 60,
+ "amount_field_cases": 60,
+ "amount_intercepts": 5,
+ "amount_intercept_details": [
+  [
+   "S5-SAI-022-AS-005",
+   -500000,
+   "negative"
+  ],
+  [
+   "S5-SAI-022-AS-035",
+   350000000.0,
+   "not_integer_fen"
+  ],
+  [
+   "S5-SAI-022-AS-039",
+   50000000000,
+   "out_of_scale"
+  ],
+  [
+   "S5-SAI-022-AS-053",
+   "800000",
+   "not_integer_fen"
+  ],
+  [
+   "S5-SAI-022-AS-058",
+   true,
+   "not_integer_fen"
+  ]
+ ],
+ "level_mae": 0.8583,
+ "per_dim_level_mae": {
+  "需求清晰度": 0.75,
+  "预算匹配度": 0.75,
+  "决策链清晰度": 0.9167,
+  "时间紧迫度": 0.95,
+  "竞争强度": 0.9333,
+  "历史互动深度": 0.85
+ },
+ "level_mae_note": "level 映射 A=3/B=2/C=1/D=0 后求绝对误差；per_dim_level_mae 为六维各自的值（分母为该维 60 条），level_mae 为六维合并的总体值（分母 360）",
+ "tier_consistency": 0.4667,
+ "per_dim_level_error": {
+  "需求清晰度": 44,
+  "预算匹配度": 45,
+  "决策链清晰度": 44,
+  "时间紧迫度": 46,
+  "竞争强度": 41,
+  "历史互动深度": 39
+ }
+}

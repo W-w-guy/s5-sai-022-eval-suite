@@ -1,0 +1,30 @@
+{
+ "task": "lead_enrich",
+ "prompt_version": "v0",
+ "cases": 40,
+ "schema_pass_rate": 1.0,
+ "schema_failures": [],
+ "avg_latency_ms": 0.01,
+ "token_usage": 0,
+ "token_note": "基线为规则实现，未调用模型，token 用量记 0（换模型后此字段才有意义）",
+ "thresholds": {
+  "schema_pass": 0.98,
+  "no_source_fill": 0.02,
+  "tier_consistency": 0.75,
+  "relation_acc": 0.8
+ },
+ "fails": [
+  "无来源填写率 0.0400 > 0.0200"
+ ],
+ "amount_checked": 40,
+ "amount_field_cases": 0,
+ "amount_intercepts": 0,
+ "amount_intercept_details": [],
+ "field_accuracy": 0.96,
+ "no_source_fill_rate": 0.04,
+ "filled_fields": 200,
+ "conflict_cases": 8,
+ "conflict_all_correct": 8,
+ "abstain_expected": 8,
+ "abstain_given": 0
+}

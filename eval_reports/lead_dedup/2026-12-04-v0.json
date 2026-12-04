@@ -1,0 +1,40 @@
+{
+ "task": "lead_dedup",
+ "prompt_version": "v0",
+ "cases": 50,
+ "schema_pass_rate": 1.0,
+ "schema_failures": [],
+ "avg_latency_ms": 0.0,
+ "token_usage": 0,
+ "token_note": "基线为规则实现，未调用模型，token 用量记 0（换模型后此字段才有意义）",
+ "thresholds": {
+  "schema_pass": 0.98,
+  "no_source_fill": 0.02,
+  "tier_consistency": 0.75,
+  "relation_acc": 0.8
+ },
+ "fails": [
+  "relation 准确率 0.5400 < 0.8000"
+ ],
+ "amount_checked": 50,
+ "amount_field_cases": 0,
+ "amount_intercepts": 0,
+ "amount_intercept_details": [],
+ "relation_accuracy": 0.54,
+ "confusion": {
+  "same_entity": {
+   "same_entity": 15
+  },
+  "affiliated": {
+   "different": 15
+  },
+  "different": {
+   "same_entity": 3,
+   "different": 12
+  },
+  "uncertain": {
+   "same_entity": 3,
+   "different": 2
+  }
+ }
+}
