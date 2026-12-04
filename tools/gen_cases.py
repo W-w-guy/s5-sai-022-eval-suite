@@ -364,7 +364,9 @@ def main():
     for name, data in (("lead_enrich", gen_enrich()), ("lead_assess", gen_assess()),
                        ("lead_dedup", gen_dedup())):
         p = os.path.join(OUT, name + ".jsonl")
-        with open(p, "w", encoding="utf-8") as fh:
+        # newline="\n" 必须显式指定：文本模式在 Windows 默认写 CRLF、Linux 写 LF，
+        # 同一份数据两平台字节不同，买家重跑 gen 就 sha256sum -c FAILED（实测踩到）。
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
             for c in data:
                 fh.write(json.dumps(c, ensure_ascii=False, sort_keys=True) + "\n")
         print(name, len(data))

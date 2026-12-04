@@ -190,7 +190,10 @@ def write_reports(ms, date=None):
         os.makedirs(outdir, exist_ok=True)
         fname = "%s-%s" % (date, m["prompt_version"])
         jp = os.path.join(outdir, fname + ".json")
-        json.dump(m, open(jp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        # newline="\n" 必须显式给：文本模式 Windows 写 CRLF / Linux 写 LF，
+        # 买家重跑一遍 gen+run 后 sha256sum -c 就会 FAILED（实测踩到）。
+        json.dump(m, open(jp, "w", encoding="utf-8", newline="\n"),
+                  ensure_ascii=False, indent=1)
         L = ["# %s 离线评测报告（prompt-version=%s）" % (m["task"], m["prompt_version"]), "",
              "被测对象：`app/modules/sai/eval/predictor.py`（规则基线，离线可复现，未调用模型）。", "",
              "## 指标", "", "| 指标 | 值 | 门槛 | 判定 |", "|---|---|---|---|"]
@@ -242,7 +245,7 @@ def write_reports(ms, date=None):
         if m["schema_failures"]:
             L += ["## Schema 失败样例（最多 20 条）", ""] + ["- `%s` %s" % (a, b) for a, b in m["schema_failures"]] + [""]
         mp = os.path.join(outdir, fname + ".md")
-        open(mp, "w", encoding="utf-8").write("\n".join(L))
+        open(mp, "w", encoding="utf-8", newline="\n").write("\n".join(L))
         paths.append((mp, jp))
     return paths
 

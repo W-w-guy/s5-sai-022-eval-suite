@@ -374,6 +374,19 @@ def main():
     chk("AC4 评测集单独扫描也无身份证号",
         not re.search(r"(?<!\d)\d{17}[\dXx](?!\d)", blob))
 
+    # ---------- 跨平台：交付文本文件必须是纯 LF ----------
+    lf_bad = []
+    for root, dirs, files in os.walk(HERE):
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", ".git", ".pytest_cache")]
+        for f in files:
+            if not f.endswith((".py", ".md", ".json", ".jsonl", ".txt")):
+                continue
+            p_ = os.path.join(root, f)
+            if b"\r\n" in open(p_, "rb").read():
+                lf_bad.append(os.path.relpath(p_, HERE).replace(os.sep, "/"))
+    chk("跨平台：全部文本交付文件为纯 LF（无 CRLF，否则买家重跑 gen 后校验和必失败）",
+        not lf_bad, lf_bad[:5])
+
     # ---------- 打包完整性：包入口不得被排除 ----------
     import zipfile
     zp = os.path.join(os.path.dirname(HERE), os.path.basename(HERE) + ".zip")
