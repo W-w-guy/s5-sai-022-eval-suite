@@ -31,7 +31,10 @@ def sha(path):
 # 下划线开头的一律不进包（调试日志、临时脚本、备份）；__init__.py 例外。
 # 不排除的话 _verify.log / _final.py 这类会被打进 zip 并算进校验和（实测踩到）。
 SKIP_PREFIX = ("_",)
-KEEP_NAMES = {"__init__.py"}
+# dunder 模块一律保留：__init__.py 与 __main__.py 都以下划线开头，但都是**包入口**。
+# 只写 __init__.py 会把 __main__.py 排除掉，买家解压后 `python -m app.modules.sai.eval`
+# 直接报 "No module named ...__main__; a package cannot be directly executed"（实测踩到）。
+KEEP_NAMES = {"__init__.py", "__main__.py"}
 
 
 def walk(root):
@@ -39,7 +42,7 @@ def walk(root):
         dns[:] = sorted(d for d in dns
                         if d not in SKIP_DIRS and (not d.startswith(SKIP_PREFIX) or d in KEEP_NAMES))
         for fn in sorted(fns):
-            if fn in SKIP_FILES or fn in KEEP_NAMES and False:
+            if fn in SKIP_FILES:
                 continue
             if fn not in KEEP_NAMES and fn.startswith(SKIP_PREFIX):
                 continue
