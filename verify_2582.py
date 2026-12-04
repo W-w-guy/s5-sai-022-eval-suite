@@ -105,6 +105,12 @@ def main():
     chk("C --report-date 仍可覆盖日期（便于复现）",
         rd.returncode == 0 and os.path.isfile(
             os.path.join(REP, "lead_dedup", "2026-01-02-v1.json")), "rc=%d" % rd.returncode)
+    # 清理「复现日期」测试产生的文件，否则每跑一遍 verify 就多两个报告文件、
+    # 打包条目数随之漂移，且会把非当天日期的报告打进交付包。
+    for _f in ("2026-01-02-v1.md", "2026-01-02-v1.json"):
+        _p = os.path.join(REP, "lead_dedup", _f)
+        if os.path.exists(_p):
+            os.remove(_p)
     run("--task", "lead_dedup", "--prompt-version", "v1")   # 还原成当天
 
     for t in ("lead_enrich", "lead_assess", "lead_dedup"):
@@ -367,6 +373,31 @@ def main():
         not re.search(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", blob))
     chk("AC4 评测集单独扫描也无身份证号",
         not re.search(r"(?<!\d)\d{17}[\dXx](?!\d)", blob))
+
+    # ---------- 打包完整性：包入口不得被排除 ----------
+    import zipfile
+    zp = os.path.join(os.path.dirname(HERE), os.path.basename(HERE) + ".zip")
+    if not os.path.exists(zp):
+        # 买家解压后跑 verify 时包里没有 zip 本身（zip 不能自包含），此时这 3 条无从判定。
+        # 明确说明而不是静默跳过：静默会让「Windows 95 条 / 解压后 92 条」看起来像差异。
+        print("[note] 未找到 %s（解压后运行属正常），跳过「打包完整性」3 条——"
+              "这 3 条只在源码目录（zip 位于上级目录）时执行。" % os.path.basename(zp))
+    if os.path.exists(zp):
+        names = zipfile.ZipFile(zp).namelist()
+        need = ["app/__init__.py", "app/modules/__init__.py", "app/modules/sai/__init__.py",
+                "app/modules/sai/eval/__init__.py", "app/modules/sai/eval/__main__.py"]
+        miss = [n for n in need if n not in names]
+        chk("打包完整性：zip 内 4 个 __init__.py 与 __main__.py 齐全（包入口不被排除）",
+            not miss, "缺 %s" % (miss or "无"))
+        chk("打包完整性：zip 内无下划线开头的调试/临时文件",
+            not [n for n in names if os.path.basename(n).startswith("_")
+                 and os.path.basename(n) not in ("__init__.py", "__main__.py")],
+            [n for n in names if os.path.basename(n).startswith("_")][:5])
+        chk("打包完整性：zip 条目数 == SHA256SUMS 行数 + 1 + 报告文件数",
+            len(names) == len([l for l in zipfile.ZipFile(zp).read("SHA256SUMS.txt")
+                               .decode("utf-8").splitlines() if l and not l.startswith("#")]) + 1
+            + len([n for n in names if n.startswith("eval_reports/")]),
+            len(names))
 
     bad = [f for f in F if not f[1]]
     print("\nTOTAL %d, PASS %d, FAIL %d" % (len(F), len(F) - len(bad), len(bad)))
